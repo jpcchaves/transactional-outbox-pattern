@@ -2,6 +2,37 @@
 
 Projeto de demonstração do **Transactional Outbox Pattern** com Java e Spring Boot. O objetivo é garantir que o registro de um usuário e a publicação do evento correspondente sejam realizados de forma confiável, evitando inconsistências entre o banco de dados e o sistema de mensageria.
 
+## O que é o Transactional Outbox Pattern
+
+O **Transactional Outbox Pattern** é um padrão arquitetural usado quando uma aplicação precisa atualizar dados em seu banco e publicar eventos em um sistema externo, como Apache Kafka, RabbitMQ ou um barramento de eventos. Em vez de enviar o evento imediatamente após salvar no banco, a aplicação grava o evento em uma tabela *outbox* dentro da **mesma transação** utilizada para alterar os dados.
+
+Esse desenho resolve o problema clássico da **transação distribuída** ou da dupla escrita. Por exemplo, sem o padrão, uma aplicação poderia salvar o usuário no PostgreSQL e falhar antes de publicar o evento no Kafka. Nesse caso, o usuário existiria no banco, mas nenhum serviço seria informado. Por outro lado, o sistema poderia publicar o evento e falhar ao salvar o usuário. O padrão evita esse descompasso porque banco de dados e outbox são confirmados juntos: ou ambos são registrados, ou ambos são cancelados.
+
+A tabela outbox funciona como uma caixa de saída: ela contém o conteúdo do evento, seu estado e, normalmente, metadados como chave, tipo e identificador. Um processo separado — um *message relay*, um conector CDC como o Debezium ou um trabalhador agendado — lê esses registros e os publica na infraestrutura de mensageria. Após a confirmação da publicação, o registro pode ser removido ou marcado como `PROCESSED`.
+
+Não existe um único “inventor” oficial do padrão. O conceito surgiu da necessidade recorrente de integrar bancos de dados transacionais com sistemas assíncronos e foi popularizado na arquitetura de microsserviços. **Chris Richardson** o descreveu como padrão em _Microservices Patterns_, e abordagens semelhantes são amplamente usadas em sistemas orientados a eventos e Change Data Capture (CDC). Neste projeto, o Debezium implementa a etapa de publicação observando as alterações da tabela PostgreSQL.
+
+O padrão é indicado quando há necessidade de:
+
+- publicar eventos somente após alterações confirmadas no banco;
+- evitar perda de eventos durante falhas temporárias;
+- desacoplar o domínio da infraestrutura de mensageria;
+- escalar produtores e consumidores de maneira assíncrona;
+- construir pipelines de integração, auditoria ou sincronização;
+- garantir uma entrega típica **at least once**.
+
+Entrega *at least once* significa que uma falha ou uma repetição do relay pode levar o mesmo evento a ser publicado mais de uma vez. Por isso, consumidores devem ser **idempotentes**: eles precisam identificar eventos já processados, registrar o identificador da operação ou verificar o estado atual antes de executar uma ação com efeito externo. Neste projeto, `payload.after.id` identifica o registro outbox e pode ser usado pelo consumidor para evitar o envio duplicado do e-mail.
+
+### Exemplos de aplicação
+
+- Cadastro de usuário: criar a conta e publicar `UserCreated` para enviar e-mail de boas-vindas, atualizar outros sistemas ou iniciar fluxos de onboarding.
+- Pedido de compra: registrar o pedido e publicar `OrderPlaced` para estoque, cobrança e logística.
+- Transferência bancária: confirmar a movimentação no banco e enviar `TransferCompleted` para notificações ou conciliação.
+- Atualização de endereço: persistir o novo endereço e sincronizá-lo com uma plataforma de CRM.
+- Auditoria: registrar alterações de dados e publicar eventos usados por um histórico de auditoria.
+
+Neste repositório, ao criar um usuário, a API persiste o usuário e um registro outbox na tabela `tb_users_outbox`. O Debezium captura essa inserção e publica o evento no tópico `outbox.public.tb_users_outbox`. O consumidor verifica `payload.op = "c"`, identifica os dados em `payload.after.payload` e envia o e-mail. Apenas após o sucesso do envio o status é alterado para `PROCESSED`.
+
 ## Arquitetura
 
 O repositório contém dois serviços:
