@@ -1,0 +1,12 @@
+{
+	"connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+	"database.user": "postgres",
+	"database.dbname": "transactionaloutboxdb",
+	"topic.prefix": "outbox",
+	"database.hostname": "postgres",
+	"database.password": "******",
+	"name": "transactional-outbox-connector",
+	"table.include.list": "public.tb_users_outbox",
+	"database.port": "5432",
+	"plugin.name": "pgoutput"
+}
