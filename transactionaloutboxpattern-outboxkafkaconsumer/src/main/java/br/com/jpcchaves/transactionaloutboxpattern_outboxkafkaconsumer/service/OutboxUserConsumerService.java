@@ -35,7 +35,7 @@ public class OutboxUserConsumerService {
             return;
         }
 
-        welcomeEmailProducer.setSendWelcomeEmailTopic(message.getPayload());
+        welcomeEmailProducer.setSendWelcomeEmailTopic(message.getPayload().getUserData());
 
         updateOutboxUserStatus(outboxUser);
     }

@@ -1,6 +1,6 @@
 package br.com.jpcchaves.transactionaloutboxpattern_outboxkafkaconsumer.producer;
 
-import br.com.jpcchaves.transactionaloutboxpattern_outboxkafkaconsumer.consumer.dto.OutboxUsersPayload;
+import br.com.jpcchaves.transactionaloutboxpattern_outboxkafkaconsumer.consumer.dto.OutboxUsersData;
 import br.com.jpcchaves.transactionaloutboxpattern_outboxkafkaconsumer.service.KafkaService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,8 +17,8 @@ public class WelcomeEmailProducer {
     @Value("${kafka.producer.topics.send-welcome-email-topic}")
     private String sendWelcomeEmailTopic;
 
-    public void setSendWelcomeEmailTopic(OutboxUsersPayload message) {
-        log.info("[{}] Sending welcome email to user: {}", this.getClass().getName(), message.getUserData().getId());
+    public void setSendWelcomeEmailTopic(OutboxUsersData message) {
+        log.info("[{}] Sending welcome email to user: {}", this.getClass().getName(), message.getId());
         kafkaService.sendMessageSync(sendWelcomeEmailTopic, message);
     }
 }
