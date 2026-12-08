@@ -24,3 +24,30 @@ spring:
         format_sql: false
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
+newrelic:
+  host: otlp.nr-data.net
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: https://${newrelic.host}/v1/traces
+          headers:
+            api-key: ${NEW_RELIC_LICENSE_KEY}
+    logging:
+      export:
+        otlp:
+          endpoint: https://${newrelic.host}/v1/logs
+          headers:
+            api-key: ${NEW_RELIC_LICENSE_KEY}
+  otlp:
+    metrics:
+      export:
+        url: https://${newrelic.host}/v1/metrics
+        headers:
+          api-key: ${NEW_RELIC_LICENSE_KEY}
+        step: 30s
