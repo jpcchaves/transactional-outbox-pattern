@@ -16,7 +16,7 @@ public class UsersOutboxConsumer {
     private final ObjectMapper mapper = new ObjectMapper();
     private final OutboxUserTopicHandler handler;
 
-    @KafkaListener(topics = "outbox.public.tb_users_outbox", groupId = "${spring.kafka.consumer.group-id}")
+    @KafkaListener(topics = "${kafka.consumer.topics.users-outbox-topic}", groupId = "${spring.kafka.consumer.group-id}")
     public void consumeUsersOutboxTopic(String message) {
         log.info("[{}] Consumed message in tb_users_outbox topic: rawMessage={}", this.getClass().getName(), message);
         OutboxUsersTopicMessage response = mapper.readValue(message, OutboxUsersTopicMessage.class);
