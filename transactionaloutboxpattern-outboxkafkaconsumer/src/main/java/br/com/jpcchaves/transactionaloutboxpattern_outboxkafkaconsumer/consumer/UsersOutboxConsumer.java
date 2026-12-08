@@ -13,7 +13,7 @@ import tools.jackson.databind.ObjectMapper;
 @RequiredArgsConstructor
 public class UsersOutboxConsumer {
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper;
     private final OutboxUserTopicHandler handler;
 
     @KafkaListener(topics = "${kafka.consumer.topics.users-outbox-topic}", groupId = "${spring.kafka.consumer.group-id}")

@@ -36,7 +36,22 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
 
+    producer:
+      acks: all
+      retries: 10
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        "enable.idempotence": true
+        "max.in.flight.requests.per.connection": 5
+        "request.timeout.ms": 30000
+        "delivery.timeout.ms": 120000
+
 kafka:
   consumer:
     topics:
       users-outbox-topic: outbox.public.tb_users_outbox
+
+  producer:
+    topics:
+      send-welcome-email-topic: send-welcome-email-topic

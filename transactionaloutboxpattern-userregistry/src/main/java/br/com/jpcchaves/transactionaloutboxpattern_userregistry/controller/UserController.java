@@ -26,6 +26,7 @@ public class UserController {
     public ResponseEntity<UserCreatedSuccessResponseDTO> createUser(@Valid @RequestBody CreateUserRequestDTO requestDTO) {
         log.info("[UserController] Received request to create user: firstName: {}", requestDTO.getFirstName());
         userService.createUser(requestDTO);
+        log.info("[UserController] User created successfully: firstName: {}", requestDTO.getFirstName());
         return ResponseEntity.status(CREATED)
                 .body(new UserCreatedSuccessResponseDTO("User created successfully"));
     }

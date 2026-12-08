@@ -8,6 +8,7 @@
         <option value="$PROJECT_DIR$/transactionaloutboxpattern-userregistry/pom.xml" />
         <option value="$PROJECT_DIR$/transactionaloutboxpattern-outboxkafkaconsumer/pom.xml" />
         <option value="$PROJECT_DIR$/transactionaloutboxpattern-outboxtableconsumer/pom.xml" />
+        <option value="$PROJECT_DIR$/transactionaloutboxpattern-emailservice/pom.xml" />
       </list>
     </option>
   </component>
