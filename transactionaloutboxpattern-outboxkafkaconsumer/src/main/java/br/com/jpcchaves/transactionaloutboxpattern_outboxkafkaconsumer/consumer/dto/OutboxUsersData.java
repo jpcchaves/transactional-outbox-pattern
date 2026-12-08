@@ -14,10 +14,10 @@ import lombok.ToString;
 @AllArgsConstructor
 public class OutboxUsersData {
 
-    public String id;
-    public String payload;
-    public String status;
+    private String id;
+    private String payload;
+    private String status;
 
     @JsonProperty("user_id")
-    public int userId;
+    private int userId;
 }

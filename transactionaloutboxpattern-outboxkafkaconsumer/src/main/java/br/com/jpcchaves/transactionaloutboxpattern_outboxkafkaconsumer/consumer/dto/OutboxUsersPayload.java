@@ -15,8 +15,8 @@ import lombok.ToString;
 public class OutboxUsersPayload {
 
     @JsonProperty("after")
-    public OutboxUsersData userData;
+    private OutboxUsersData userData;
 
     @JsonProperty("op")
-    public String operation;
+    private String operation;
 }

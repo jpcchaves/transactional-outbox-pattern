@@ -12,5 +12,5 @@ import lombok.ToString;
 @NoArgsConstructor
 @AllArgsConstructor
 public class OutboxUsersTopicMessage {
-    public OutboxUsersPayload payload;
+    private OutboxUsersPayload payload;
 }

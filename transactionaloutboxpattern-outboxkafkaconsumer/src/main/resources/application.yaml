@@ -5,6 +5,10 @@ spring:
   application:
     name: transactionaloutboxpattern-outboxkafkaconsumer
 
+  output:
+    ansi:
+      enabled: always
+
   jackson:
     deserialization:
       FAIL_ON_UNKNOWN_PROPERTIES: false
@@ -18,10 +22,10 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
-        format_sql: true
+        format_sql: false
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
   kafka:
