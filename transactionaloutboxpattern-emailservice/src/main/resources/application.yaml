@@ -40,3 +40,11 @@ kafka:
   consumer:
     topics:
       send-welcome-email-topic: send-welcome-email-topic
+
+mailtrap:
+  templates:
+    welcome-email-template-uuid: ${WELCOME_EMAIL_TEMPLATE_UUID:81cf31e7-a334-49e4-83a7-13a1264eda95}
+
+external-services:
+  email-provider:
+    api-key: ${EMAIL_PROVIDER_KEY:}
