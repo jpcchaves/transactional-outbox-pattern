@@ -168,3 +168,81 @@ A tabela `tb_users_outbox` contém:
 - status (`PENDING` ou `PROCESSED`).
 
 Usuário e evento são persistidos em uma única transação. Assim, o evento não é perdido caso o sistema falhe antes da publicação pelo conector.
+
+## Observabilidade (OpenTelemetry + New Relic)
+
+O projeto utiliza o **OpenTelemetry Java Agent** para enviar traces, métricas e logs para o **New Relic** via protocolo OTLP (`http/protobuf`).
+
+### 1. Plugin Maven (`pom.xml`)
+
+O `maven-dependency-plugin` copia automaticamente o JAR do agente para `target/otel/opentelemetry-javaagent.jar` na fase `generate-resources`:
+
+```xml
+<plugin>
+    <groupId>org.apache.maven.plugins</groupId>
+    <artifactId>maven-dependency-plugin</artifactId>
+    <executions>
+        <execution>
+            <id>copy-opentelemetry-agent</id>
+            <phase>generate-resources</phase>
+            <goals>
+                <goal>copy</goal>
+            </goals>
+            <configuration>
+                <artifactItems>
+                    <artifactItem>
+                        <groupId>io.opentelemetry.javaagent</groupId>
+                        <artifactId>opentelemetry-javaagent</artifactId>
+                        <version>2.10.0</version>
+                        <type>jar</type>
+                        <overWrite>true</overWrite>
+                        <outputDirectory>${project.build.directory}/otel</outputDirectory>
+                        <destFileName>opentelemetry-javaagent.jar</destFileName>
+                    </artifactItem>
+                </artifactItems>
+            </configuration>
+        </execution>
+    </executions>
+</plugin>
+```
+
+Antes de executar a aplicação localmente, garanta que o agente foi copiado:
+
+```bash
+mvn generate-resources
+```
+
+### 2. VM Options
+
+Adicione o agente nas **VM options** da execução:
+
+```text
+-javaagent:$ModuleFileDir$/target/otel/opentelemetry-javaagent.jar -Dnet.bytebuddy.experimental=true
+```
+
+> **Nota (Java 25):** A flag `-Dnet.bytebuddy.experimental=true` é necessária caso a versão atual do Byte Buddy embutida no `opentelemetry-javaagent` ainda não possua suporte oficial à versão do Java utilizada.
+
+### 3. Variáveis de Ambiente
+
+Configure as seguintes variáveis de ambiente para envio dos dados ao New Relic:
+
+```env
+OTEL_SERVICE_NAME=top-userregistry
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.nr-data.net
+OTEL_EXPORTER_OTLP_HEADERS=api-key=<SUA_INGEST_KEY_NEW_RELIC>
+OTEL_RESOURCE_ATTRIBUTES=deployment.environment=local
+OTEL_LOGS_EXPORTER=otlp
+OTEL_TRACES_SAMPLER=always_on
+```
+
+* **Região UE:** caso a conta do New Relic seja europeia, altere o endpoint para `https://otlp.eu01.nr-data.net`.
+* **Atributos de recurso:** `OTEL_RESOURCE_ATTRIBUTES` deve seguir sempre o formato `chave=valor`.
+
+### 4. Troubleshooting (Debug)
+
+Caso traces ou logs não apareçam no New Relic, adicione temporariamente às **VM options** para inspecionar o envio:
+
+```text
+-Dotel.javaagent.debug=true
+```
