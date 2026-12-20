@@ -48,3 +48,7 @@ mailtrap:
 external-services:
   email-provider:
     api-key: ${EMAIL_PROVIDER_KEY:}
+
+feature-flags:
+  email:
+    enable-email-service: ${ENABLE_EMAIL_SERVICE:false}

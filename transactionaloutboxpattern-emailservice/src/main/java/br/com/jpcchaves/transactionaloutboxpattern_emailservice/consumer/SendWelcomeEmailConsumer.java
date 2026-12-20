@@ -7,6 +7,7 @@ import br.com.jpcchaves.transactionaloutboxpattern_emailservice.service.IEmailSe
 import br.com.jpcchaves.transactionaloutboxpattern_emailservice.service.dto.EmailSentDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
@@ -19,6 +20,7 @@ import java.util.Map;
 public class SendWelcomeEmailConsumer {
 
     private final IEmailService emailService;
+
     private final ObjectMapper objectMapper;
     private final MailtrapTemplatesConfigProperties configProperties;
 
