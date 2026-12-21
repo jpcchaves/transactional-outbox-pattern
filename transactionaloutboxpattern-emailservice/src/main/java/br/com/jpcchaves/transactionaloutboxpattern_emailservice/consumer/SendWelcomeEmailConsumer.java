@@ -43,7 +43,7 @@ public class SendWelcomeEmailConsumer {
                     .templateVariables(Map.of("companyName", "TransactionalOutboxPatttern", "name", payload.getFirstName() + " " + payload.getLastName()))
                     .build();
 
-            emailService.sendEmail(emailPayload);
+            emailService.sendEmail(outboxUsersData.getId(), emailPayload);
         } catch (Exception e) {
             log.error("[{}] Error consuming message from send-welcome-email-topic: {} | message={}", this.getClass().getName(), e.getMessage(), message);
             throw new RuntimeException("Error consuming message from send-welcome-email-topic: " + e.getMessage(), e);

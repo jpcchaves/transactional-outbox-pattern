@@ -21,7 +21,7 @@ public class EmailServiceFeatToggleDecorator implements IEmailService {
     private final FeatureFlagEmailConfig emailConfig;
 
     @Override
-    public void sendEmail(EmailSentDTO emailSentDTO) {
+    public void sendEmail(String eventId, EmailSentDTO emailSentDTO) {
         log.info("[EmailServiceFeatToggleDecorator] Feature flag enableEmailService: {}", emailConfig.getEnableEmailService());
 
         if (!emailConfig.getEnableEmailService()) {
@@ -29,6 +29,6 @@ public class EmailServiceFeatToggleDecorator implements IEmailService {
             return;
         }
 
-        emailService.sendEmail(emailSentDTO);
+        emailService.sendEmail(eventId, emailSentDTO);
     }
 }

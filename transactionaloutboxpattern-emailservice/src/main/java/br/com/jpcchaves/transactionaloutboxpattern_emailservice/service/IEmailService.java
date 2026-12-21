@@ -4,5 +4,5 @@ import br.com.jpcchaves.transactionaloutboxpattern_emailservice.service.dto.Emai
 
 public interface IEmailService {
 
-    void sendEmail(EmailSentDTO emailSentDTO);
+    void sendEmail(String eventId, EmailSentDTO emailSentDTO);
 }

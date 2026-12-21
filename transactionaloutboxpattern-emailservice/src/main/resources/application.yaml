@@ -51,4 +51,4 @@ external-services:
 
 feature-flags:
   email:
-    enable-email-service: ${ENABLE_EMAIL_SERVICE:false}
+    enable-email-service: ${ENABLE_EMAIL_SERVICE:true}
