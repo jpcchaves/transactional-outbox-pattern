@@ -40,10 +40,16 @@ kafka:
   consumer:
     topics:
       send-welcome-email-topic: send-welcome-email-topic
+    retry:
+      attempts: ${KAFKA_RETRY_ATTEMPTS:3}
+      initial-delay-ms: ${KAFKA_RETRY_INITIAL_DELAY_MS:60000}
+      multiplier: ${KAFKA_RETRY_MULTIPLIER:3.0}
+      max-delay-ms: ${KAFKA_RETRY_MAX_DELAY_MS:180000}
 
 mailtrap:
   templates:
     welcome-email-template-uuid: ${WELCOME_EMAIL_TEMPLATE_UUID:81cf31e7-a334-49e4-83a7-13a1264eda95}
+    sender-email: ${SENDER_EMAIL:maitlrap@demomailtrap.com}
 
 external-services:
   email-provider:

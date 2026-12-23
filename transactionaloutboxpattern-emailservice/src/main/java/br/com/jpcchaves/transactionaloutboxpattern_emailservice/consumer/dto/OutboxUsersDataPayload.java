@@ -16,4 +16,8 @@ public class OutboxUsersDataPayload {
     private String email;
     private String firstName;
     private String lastName;
+
+    public String getFullName() {
+        return this.firstName + " " + this.lastName;
+    }
 }

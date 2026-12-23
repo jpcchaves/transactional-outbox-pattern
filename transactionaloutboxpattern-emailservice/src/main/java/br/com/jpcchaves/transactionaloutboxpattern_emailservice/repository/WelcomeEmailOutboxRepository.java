@@ -12,4 +12,6 @@ import java.util.UUID;
 public interface WelcomeEmailOutboxRepository extends JpaRepository<WelcomeEmailOutboxModel, Long> {
 
     Optional<WelcomeEmailOutboxModel> findByEventIdAndStatus(String eventId, WelcomeEmailOutboxStatus status);
+
+    Optional<WelcomeEmailOutboxModel> findByEventId(String eventId);
 }

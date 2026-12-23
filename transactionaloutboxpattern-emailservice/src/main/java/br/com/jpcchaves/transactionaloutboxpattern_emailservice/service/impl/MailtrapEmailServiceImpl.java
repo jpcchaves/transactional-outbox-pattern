@@ -29,37 +29,32 @@ public class MailtrapEmailServiceImpl implements IEmailService {
     public void sendEmail(String eventId, EmailSentDTO emailSentDTO) {
         log.info("[{}] Sending email to {} | request={}", this.getClass().getSimpleName(), emailSentDTO.getRecipientEmail(), emailSentDTO);
 
-        var welcomeEmailOutboxModel = welcomeEmailOutboxRepository.findByEventIdAndStatus(eventId, SENT_SUCCESSFULLY);
+        var outbox = welcomeEmailOutboxRepository.findByEventId(eventId)
+                .orElseGet(() -> welcomeEmailOutboxRepository.save(new WelcomeEmailOutboxModel(eventId, PENDING_TO_SEND)));
 
-        welcomeEmailOutboxModel.ifPresentOrElse(_ ->
-                        log.info("[{}] Email already sent successfully for eventId={}. Skipping sending email.", this.getClass().getSimpleName(), eventId),
-                () -> {
-                    WelcomeEmailOutboxModel newWelcomeEmailOutboxModel = new WelcomeEmailOutboxModel();
+        if (outbox.getStatus() == SENT_SUCCESSFULLY) {
+            log.info("[{}] Email already sent successfully for eventId={}. Skipping sending email.", this.getClass().getSimpleName(), eventId);
+            return;
+        }
 
-                    newWelcomeEmailOutboxModel.setEventId(eventId);
-                    newWelcomeEmailOutboxModel.setStatus(PENDING_TO_SEND);
+        try {
+            MailtrapMail mailtrapMail = MailtrapMail.builder()
+                    .from(new Address(emailSentDTO.getSenderEmail(), emailSentDTO.getSenderNamer()))
+                    .to(List.of(new Address(emailSentDTO.getRecipientEmail(), emailSentDTO.getRecipientName())))
+                    .subject(emailSentDTO.getSubject())
+                    .templateUuid(emailSentDTO.getTemplateUuid())
+                    .templateVariables(emailSentDTO.getTemplateVariables())
+                    .build();
 
-                    newWelcomeEmailOutboxModel = welcomeEmailOutboxRepository.save(newWelcomeEmailOutboxModel);
+            mailtrapClient.send(mailtrapMail);
 
-                    try {
-                        MailtrapMail mailtrapMail = MailtrapMail.builder()
-                                .from(new Address(emailSentDTO.getSenderEmail(), emailSentDTO.getSenderNamer()))
-                                .to(List.of(new Address(emailSentDTO.getRecipientEmail(), emailSentDTO.getRecipientName())))
-                                .subject(emailSentDTO.getSubject())
-                                .templateUuid(emailSentDTO.getTemplateUuid())
-                                .templateVariables(emailSentDTO.getTemplateVariables())
-                                .build();
-
-                        mailtrapClient.send(mailtrapMail);
-
-                        newWelcomeEmailOutboxModel.setStatus(SENT_SUCCESSFULLY);
-                    } catch (Exception e) {
-                        newWelcomeEmailOutboxModel.setStatus(FAILED_TO_SEND);
-                        log.error("[{}] Error sending email to {}: {} | request={}", this.getClass().getSimpleName(), emailSentDTO.getRecipientEmail(), e.getMessage(), emailSentDTO);
-                        throw new RuntimeException("Error sending email to " + emailSentDTO.getRecipientEmail(), e);
-                    } finally {
-                        welcomeEmailOutboxRepository.save(newWelcomeEmailOutboxModel);
-                    }
-                });
+            outbox.setStatus(SENT_SUCCESSFULLY);
+            welcomeEmailOutboxRepository.save(outbox);
+        } catch (Exception e) {
+            outbox.setStatus(FAILED_TO_SEND);
+            welcomeEmailOutboxRepository.save(outbox);
+            log.error("[{}] Error sending email to {}: {} | request={}", this.getClass().getSimpleName(), emailSentDTO.getRecipientEmail(), e.getMessage(), emailSentDTO);
+            throw new RuntimeException("Error sending email to " + emailSentDTO.getRecipientEmail(), e);
+        }
     }
 }

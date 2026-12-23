@@ -39,4 +39,8 @@ public class WelcomeEmailOutboxModel {
     @Enumerated(EnumType.STRING)
     private WelcomeEmailOutboxStatus status;
 
+    public WelcomeEmailOutboxModel(String eventId, WelcomeEmailOutboxStatus status) {
+        this.eventId = eventId;
+        this.status = status;
+    }
 }
