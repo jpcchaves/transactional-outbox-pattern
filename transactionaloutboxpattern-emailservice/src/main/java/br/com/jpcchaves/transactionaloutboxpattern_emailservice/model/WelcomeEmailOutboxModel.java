@@ -16,6 +16,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -38,6 +42,12 @@ public class WelcomeEmailOutboxModel {
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private WelcomeEmailOutboxStatus status;
+
+    @CreationTimestamp
+    private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    private LocalDateTime updatedAt;
 
     public WelcomeEmailOutboxModel(String eventId, WelcomeEmailOutboxStatus status) {
         this.eventId = eventId;
