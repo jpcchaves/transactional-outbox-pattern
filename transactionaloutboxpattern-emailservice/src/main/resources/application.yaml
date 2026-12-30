@@ -49,7 +49,7 @@ kafka:
 mailtrap:
   templates:
     welcome-email-template-uuid: ${WELCOME_EMAIL_TEMPLATE_UUID:81cf31e7-a334-49e4-83a7-13a1264eda95}
-    sender-email: ${SENDER_EMAIL:maitlrap@demomailtrap.com}
+    sender-email: ${SENDER_EMAIL:mailtrap@demomailtrap.com}
 
 external-services:
   email-provider:
